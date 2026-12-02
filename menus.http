@@ -1,0 +1,51 @@
+@host = http://localhost:3000/v1
+
+### ดูเมนูทั้งหมดหน้าแรก (คาดหวัง 200)
+GET {{host}}/menus?page=1&limit=5
+
+### กรองตามร้านและราคาสูงสุดพร้อมกัน (คาดหวัง 200)
+GET {{host}}/menus?shop=เบตง&maxPrice=50
+
+### ค้นหาจากชื่ออาหารและชื่อร้าน (คาดหวัง 200)
+GET {{host}}/menus/search?q=ต้มยำ
+
+### สร้างเมนูใหม่ (คาดหวัง 201)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวหมูแดงหมูกรอบ",
+  "shop": "ครัวป้าพร",
+  "category": "rice",
+  "price": 60,
+  "spicyLevel": 1
+}
+
+### แก้ไขราคาเมนูที่ 1 (คาดหวัง 200)
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 55
+}
+
+### ลบเมนูที่ 11 (คาดหวัง 204 และไม่มี Body)
+DELETE {{host}}/menus/11
+
+### [ข้อมูลผิด 1] maxPrice ติดลบ (คาดหวัง 400)
+GET {{host}}/menus?maxPrice=-5
+
+### [ข้อมูลผิด 2] ราคาอยู่นอกช่วง 10..500 (คาดหวัง 400)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูราคาเกิน",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 999,
+  "spicyLevel": 1
+}
+
+### [ไม่พบข้อมูล] อ่านรหัส 99 (คาดหวัง 404)
+GET {{host}}/menus/99

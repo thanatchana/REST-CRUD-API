@@ -1,0 +1,58 @@
+@host = http://localhost:3000/v1
+
+### 1. ดูรายการทั้งหมดพร้อมแบ่งหน้า (คาดหวัง 200)
+GET {{host}}/equipments?page=1&limit=5
+
+### 2. กรอง type และ status พร้อมกัน (คาดหวัง 200)
+GET {{host}}/equipments?type=laptop&status=available
+
+### 3. ค้นหาจากชื่ออุปกรณ์แบบไม่แยกตัวพิมพ์เล็ก/ใหญ่ (คาดหวัง 200)
+GET {{host}}/equipments/search?q=sony
+
+### 4. ดูอุปกรณ์รายตัวรหัส 1 (คาดหวัง 200)
+GET {{host}}/equipments/1
+
+### 5. สร้างอุปกรณ์ใหม่ (คาดหวัง 201)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Logitech Rally Bar",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 900,
+  "year": 2567
+}
+
+### 6. แก้ไขบางฟิลด์ของรหัส 2 (คาดหวัง 200)
+PATCH {{host}}/equipments/2
+Content-Type: application/json
+
+{
+  "status": "available",
+  "pricePerDay": 920
+}
+
+### 7. ลบอุปกรณ์รหัส 11 (คาดหวัง 204 และไม่มี Body)
+DELETE {{host}}/equipments/11
+
+### 8. [ข้อมูลผิด 1] กรอง type ที่ไม่อยู่ในรายการที่กำหนด (คาดหวัง 400)
+GET {{host}}/equipments?type=drone
+
+### 9. [ข้อมูลผิด 2] กรอง status ที่ไม่อยู่ในรายการที่กำหนด (คาดหวัง 400)
+GET {{host}}/equipments?status=broken
+
+### 10. [ข้อมูลผิด 3] สร้างรายการด้วย pricePerDay เกิน 5000 และ year นอกช่วง (คาดหวัง 400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Bad Equipment",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 6000,
+  "year": 2575
+}
+
+### 11. [ไม่พบข้อมูล] อ่านรหัสที่ไม่มีอยู่จริง (คาดหวัง 404)
+GET {{host}}/equipments/99
